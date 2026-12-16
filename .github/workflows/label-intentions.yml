@@ -32,6 +32,7 @@ jobs:
     # whichever way it was filed. Web-form submissions already carry the label; skip those rather
     # than firing a redundant `labeled` event.
     if: >-
+      vars.CLAIM_BOT_APP_ID != '' &&
       startsWith(github.event.issue.title, '[Intention]:') &&
       !contains(github.event.issue.labels.*.name, 'intention')
     runs-on: ubuntu-latest
