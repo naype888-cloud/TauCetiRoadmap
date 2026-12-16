@@ -38,8 +38,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Skip gracefully when the review-bot App is not configured in this repository
+  # (no `APP_ID` secret): minting a token would fail with an empty `app-id`.
+  # Secrets cannot be read in a job-level `if`, so a tiny job reports whether it is set.
+  configured:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.check.outputs.app }}
+    steps:
+      - id: check
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+        run: echo "app=${APP_ID:+true}" >> "$GITHUB_OUTPUT"
   labels:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
+    needs: configured
+    if: >-
+      needs.configured.outputs.app == 'true'
+      && (github.event_name != 'pull_request_target' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
